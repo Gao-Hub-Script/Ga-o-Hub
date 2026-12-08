@@ -4,17 +4,6 @@
     Branding: Ga*o Hub (Universal & Multi-Game Extended Edition)
 ]]--
 
-local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
-
-local Window = Fluent:CreateWindow({
-    Title = "Ga*o Hub",
-    SubTitle = "by Ga*o",
-    TabWidth = 160,
-    Size = UDim2.fromOffset(680, 520),
-    Theme = "Dark"
-})
-
--- Services
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
@@ -23,7 +12,25 @@ local Lighting = game:GetService("Lighting")
 local TeleportService = game:GetService("TeleportService")
 local StarterGui = game:GetService("StarterGui")
 local MarketplaceService = game:GetService("MarketplaceService")
-local LocalPlayer = Players.LocalPlayer
+
+local LocalPlayer = Players.LocalPlayer or Players.PlayerAdded:Wait()
+
+local ok, Fluent = pcall(function()
+    return loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+end)
+
+if not ok or not Fluent then
+    warn("Ga*o Hub: Falha ao carregar a biblioteca Fluent UI.")
+    return
+end
+
+local Window = Fluent:CreateWindow({
+    Title = "Ga*o Hub",
+    SubTitle = "by Ga*o",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(680, 520),
+    Theme = "Dark"
+})
 
 -- Global Variables
 local WalkSpeedVal = 16
@@ -52,33 +59,43 @@ local Tabs = {
 ---------------------------------------------------------
 -- MOBILE FLOATING BUTTON
 ---------------------------------------------------------
-local ScreenGui = Instance.new("ScreenGui")
-local ToggleButton = Instance.new("TextButton")
-local UICorner = Instance.new("UICorner")
+local parentGui = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+if not parentGui then
+    pcall(function() parentGui = game:GetService("CoreGui") end)
+end
 
-ScreenGui.Name = "GaoHubMobile"
-ScreenGui.Parent = game:GetService("CoreGui")
-ScreenGui.ResetOnSpawn = false
+if parentGui then
+    local oldGui = parentGui:FindFirstChild("GaoHubMobile")
+    if oldGui then oldGui:Destroy() end
 
-ToggleButton.Name = "ToggleButton"
-ToggleButton.Parent = ScreenGui
-ToggleButton.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-ToggleButton.Position = UDim2.new(0.05, 0, 0.2, 0)
-ToggleButton.Size = UDim2.new(0, 55, 0, 55)
-ToggleButton.Font = Enum.Font.SourceSansBold
-ToggleButton.Text = "GA*O"
-ToggleButton.TextColor3 = Color3.fromRGB(0, 255, 150)
-ToggleButton.TextSize = 16
-ToggleButton.Draggable = true
+    local ScreenGui = Instance.new("ScreenGui")
+    local ToggleButton = Instance.new("TextButton")
+    local UICorner = Instance.new("UICorner")
 
-UICorner.CornerRadius = UDim.new(0, 14)
-UICorner.Parent = ToggleButton
+    ScreenGui.Name = "GaoHubMobile"
+    ScreenGui.Parent = parentGui
+    ScreenGui.ResetOnSpawn = false
 
-ToggleButton.MouseButton1Click:Connect(function()
-    if Window then 
-        Window:Minimize() 
-    end
-end)
+    ToggleButton.Name = "ToggleButton"
+    ToggleButton.Parent = ScreenGui
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+    ToggleButton.Position = UDim2.new(0.05, 0, 0.2, 0)
+    ToggleButton.Size = UDim2.new(0, 55, 0, 55)
+    ToggleButton.Font = Enum.Font.SourceSansBold
+    ToggleButton.Text = "GA*O"
+    ToggleButton.TextColor3 = Color3.fromRGB(0, 255, 150)
+    ToggleButton.TextSize = 16
+    ToggleButton.Draggable = true
+
+    UICorner.CornerRadius = UDim.new(0, 14)
+    UICorner.Parent = ToggleButton
+
+    ToggleButton.MouseButton1Click:Connect(function()
+        if Window then
+            Window:Minimize()
+        end
+    end)
+end
 
 ---------------------------------------------------------
 -- UNIVERSAL FEATURES
@@ -333,11 +350,4 @@ elseif string.find(LowerName, "sharp") then
     GTab:AddToggle("SH_AutoSwing", { Title = "Auto Swing / Sharpen Blade", Default = false, Callback = function() end })
     GTab:AddToggle("SH_KillAura", { Title = "Blade Kill Aura", Default = false, Callback = function() end })
     GTab:AddToggle("SH_Parry", { Title = "Auto Block / Parry Strike", Default = false, Callback = function() end })
-    GTab:AddToggle("SH_Sell", { Title = "Auto Sell Power / Upgrade", Default = false, Callback = function() end })
-
--- Generic Support (Fallback)
-else
-    GTab:AddToggle("GEN_Farm", { Title = "Auto Farm Mobs / Quests", Default = false, Callback = function() end })
-    GTab:AddToggle("GEN_Attack", { Title = "Fast Attack / Auto Swing", Default = false, Callback = function() end })
-    GTab:AddToggle("GEN_Loot", { Title = "Auto Collect Loot / Coins", Default = false, Callback = function() end })
-    GTab:AddToggle("GEN_ESP", { Title = "Player & Entity ESP", Default = false, Callback
+    GTab:AddToggle("SH_Sell", { Title = "Auto Sell Power / Upgrade",
